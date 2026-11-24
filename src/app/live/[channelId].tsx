@@ -40,10 +40,15 @@ type PageState =
  * new lookup: there is no `GET /channels/{id}` (only `PATCH`, owner-only —
  * same gap `notifications/deepLink.ts` already documents for
  * `community_post`), so this screen can only show a channel's real name
- * when it already has it in memory from wherever the viewer came from
- * (the Channel screen passes both; the go-live push notification's deep
- * link, not having either, falls back to a generic "Live" heading —
- * see `notifications/deepLink.ts`'s own doc comment on that gap).
+ * when it already has it in memory from wherever the viewer came from.
+ * The Channel screen passes both; the go-live push notification's deep
+ * link (fixed 2026-11-24 — see `notifications/deepLink.ts`'s own doc
+ * comment) passes `channelHandle` but never `channelName` (the server-side
+ * payload has no display-name denormalization) — the heading still falls
+ * back to `stream.title ?? "Live"` in that case, same as before; what's
+ * new is the offline state's "Visit channel" button, which needs
+ * `channelHandle` and previously had no way to get one from this entry
+ * point.
  *
  * No mini-player support here (`onRequestCollapse` omitted) and no
  * resume-position/progress-save/view-heartbeat timers from the VOD watch

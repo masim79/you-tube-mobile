@@ -1528,7 +1528,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Added R4-P2. `mediamtx`'s on-publish/on-unpublish webhook, same shape as `/uploads/hooks` (PLAN.md §20.5): authenticated by the stream key presented in the hook's own payload (checked against `live_streams.stream_key`, not a shared-secret header — no HMAC mechanism exists here either, same reasoning as §20.5's tusd finding, §24 2026-11-06), not a bearer token, since the publisher is OBS, not a logged-in browser session. on-publish flips `live_streams.status` to `live` and starts HLS segment recording to disk for the eventual "save as video" step; on-unpublish flips it to `ended` and queues a `save_live_stream` job (reuses `encode_video`'s job-contract shape, PLAN.md §20.4) that packages the recorded segments into a normal `videos` row. */
+        /** @description Added R4-P2. `mediamtx`'s on-publish/on-unpublish webhook, same shape as `/uploads/hooks` (PLAN.md §20.5): authenticated by the stream key presented in the hook's own payload (checked against `live_streams.stream_key`, not a shared-secret header — no HMAC mechanism exists here either, same reasoning as §20.5's tusd finding, §24 2026-11-06), not a bearer token, since the publisher is OBS, not a logged-in browser session. on-publish flips `live_streams.status` to `live`, starts HLS segment recording to disk for the eventual "save as video" step, and (M4, migration `0018`, §24 2026-11-24) enqueues a `live_started` `notify_subscribers` event — payload `{channel_id, channel_handle, stream_id}`, same `channel_handle` denormalization `community_post` already needed, since there's no video/post page to deep-link a live stream to. on-unpublish flips it to `ended` and queues a `save_live_stream` job (reuses `encode_video`'s job-contract shape, PLAN.md §20.4) that packages the recorded segments into a normal `videos` row. */
         post: operations["liveHook"];
         delete?: never;
         options?: never;
@@ -1734,6 +1734,7 @@ export interface components {
             height?: number | null;
             /** @description e.g. [360, 720] */
             qualities?: number[];
+            /** @description site-absolute /media/... URL, directly usable as an <img src>, null if no thumbnail yet */
             thumbnail_path?: string | null;
             /** @description master.m3u8 path, null until ready */
             playback_url?: string | null;
@@ -1796,6 +1797,7 @@ export interface components {
             channel_handle?: string;
             duration_s?: number | null;
             playback_url?: string | null;
+            /** @description site-absolute /media/... URL, directly usable as an <img src>, null if no thumbnail yet */
             thumbnail_path?: string | null;
         };
         /** @description Added R2-P2. */
@@ -2004,8 +2006,11 @@ export interface components {
         Notification: {
             /** Format: uuid */
             id?: string;
-            /** @enum {string} */
-            type?: "video_published" | "community_post" | "reply" | "mention";
+            /**
+             * @description `live_started` added M4 (migration `0018`, §24 2026-11-24).
+             * @enum {string}
+             */
+            type?: "video_published" | "community_post" | "reply" | "mention" | "live_started";
             payload?: {
                 [key: string]: unknown;
             };
@@ -3718,6 +3723,8 @@ export interface operations {
             query?: {
                 /** @description `foryou` added R4-P5. Ranks by `recommendation_scores` for an authenticated caller (an optional bearer token, same pattern already used elsewhere on this security:[] endpoint for `your_reaction`); falls back to `new` for an anonymous caller or one with no computed scores yet (a brand-new account before `compute_recommendations` has run for them). */
                 sort?: "new" | "views" | "foryou";
+                /** @description One of GET /discovery/categories' slugs; against the existing videos.category column, same param/semantics as GET /search?category=. */
+                category?: string | null;
                 cursor?: components["parameters"]["Cursor"];
                 limit?: components["parameters"]["Limit"];
             };

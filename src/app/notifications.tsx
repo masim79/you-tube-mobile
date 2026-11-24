@@ -17,6 +17,8 @@ const TYPE_META: Record<string, { glyph: string; label: string }> = {
   community_post: { glyph: "📝", label: "posted an update" },
   reply: { glyph: "💬", label: "replied to you" },
   mention: { glyph: "📣", label: "mentioned you" },
+  // Added M4, §24 2026-11-24 (go-live notification contract gap, closed).
+  live_started: { glyph: "🔴", label: "is live now" },
 };
 
 function describe(notification: Notification): { glyph: string; label: string } {
@@ -32,9 +34,10 @@ function describe(notification: Notification): { glyph: string; label: string } 
  * Tap-to-navigate reuses `getNotificationRoute` — the exact mapping the
  * push-tap listener in `PushNotificationsBootstrap` also uses, so there is
  * one definition of "what does this notification open", not two. A
- * `community_post` notification currently has nowhere to go (see that
- * file's doc comment on the contract gap) — tapping one here still marks
- * it read, just doesn't navigate, which is more honest than a dead link.
+ * `community_post` notification opens its channel (see that file's doc
+ * comment — fixed 2026-11-24 via a server-side `channel_handle` payload
+ * field); one created before that fix still has nowhere to go and still
+ * just marks read without navigating, more honest than a dead link.
  */
 export default function NotificationsScreen() {
   const theme = useTheme();

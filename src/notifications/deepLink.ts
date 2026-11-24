@@ -19,19 +19,33 @@ export interface NotificationLike {
  * it isn't in `contracts/openapi.yaml` beyond `payload: object`) — so this
  * opens the watch screen directly on `video_id`, no channel lookup needed.
  *
- * `community_post`'s payload is `{post_id, channel_id}` (same source).
- * The brief's "a community_post one can just open the relevant channel for
- * now" turns out not to be buildable against the current contract: the
- * only channel screen route (`/channel/[handle]`) and the only channel
- * lookup (`GET /channels/{handle}`) are keyed by `handle`, and there is no
- * `GET /channels/{id}` (only `PATCH`, owner-only) or `GET /posts/{id}` to
- * resolve a `channel_id` to a `handle` — confirmed against
- * `backend/app/services/discovery.py`'s `get_channel_by_handle`, which
- * matches on `handle` only. Rather than guess a route or hit a 404,
- * `community_post` resolves to `null` here (no navigation; the caller
- * still marks it read). Worth a contract-change request — denormalizing
- * `channel_handle` onto this payload the same way `Video.channel_handle`
- * already solves the identical problem for videos — but not invented here.
+ * `community_post`'s payload used to be just `{post_id, channel_id}` (same
+ * source) — not buildable against the current contract, since the only
+ * channel screen route (`/channel/[handle]`) and the only channel lookup
+ * (`GET /channels/{handle}`) are keyed by `handle`, and there was no `GET
+ * /channels/{id}` (only `PATCH`, owner-only) or `GET /posts/{id}` to
+ * resolve a `channel_id` to a `handle`. **Fixed server-side** (`you-tube`
+ * `app/services/notifications.py`'s `_resolve_channel_and_payload`,
+ * 2026-11-24): the payload now also carries `channel_handle`, denormalized
+ * onto it the same way `Video.channel_handle` already solves the identical
+ * problem for videos — so this opens the channel screen directly, no id
+ * lookup needed on this side either. Older, already-delivered
+ * notifications created before this fix won't have `channel_handle` in
+ * their payload (`payload` is a frozen JSON blob, never backfilled) —
+ * those still correctly resolve to `null` rather than guessing a route.
+ *
+ * `live_started`'s payload is `{channel_id, channel_handle, stream_id}` —
+ * added server-side for M4's go-live notification (`you-tube`
+ * `app/services/live.py`'s `_apply_on_publish`, 2026-11-24; the gap
+ * `src/app/live/[channelId].tsx`'s own doc comment already anticipated:
+ * "the go-live push notification's deep link, not having either [channelName
+ * or channelHandle], falls back to a generic 'Live' heading"). Opens
+ * `/live/[channelId]` directly on `channel_id` — the same route the
+ * Channel screen's own live banner pushes to — passing `channelHandle`
+ * along as a param now that it's actually available, so this no longer
+ * needs that generic-heading fallback. `channelName` isn't in the payload
+ * (no video/post-style denormalization carries a display name), so the
+ * screen still falls back to the handle for its heading, same as before.
  *
  * `reply`/`mention` are valid `Notification.type` values in the schema but
  * nothing server-side enqueues them yet
@@ -45,6 +59,25 @@ export function getNotificationRoute(notification: NotificationLike): Href | nul
     const videoId = payload.video_id;
     if (typeof videoId === "string" && videoId.length > 0) {
       return `/watch/${videoId}` as Href;
+    }
+  }
+  if (notification.type === "community_post") {
+    const channelHandle = payload.channel_handle;
+    if (typeof channelHandle === "string" && channelHandle.length > 0) {
+      return `/channel/${channelHandle}` as Href;
+    }
+  }
+  if (notification.type === "live_started") {
+    const channelId = payload.channel_id;
+    if (typeof channelId === "string" && channelId.length > 0) {
+      const channelHandle = payload.channel_handle;
+      return {
+        pathname: "/live/[channelId]",
+        params:
+          typeof channelHandle === "string" && channelHandle.length > 0
+            ? { channelId, channelHandle }
+            : { channelId },
+      } as Href;
     }
   }
   return null;
