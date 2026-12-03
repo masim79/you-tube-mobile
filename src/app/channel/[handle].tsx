@@ -12,6 +12,7 @@ import { useAuth } from "../../store/AuthContext";
 import { Avatar } from "../../ui/Avatar";
 import { Button } from "../../ui/Button";
 import { Chip } from "../../ui/Chip";
+import { Icon } from "../../ui/Icon";
 import { LoadingState } from "../../ui/LoadingState";
 import { Screen } from "../../ui/Screen";
 import { VideoCard } from "../../ui/VideoCard";
@@ -239,8 +240,16 @@ export default function ChannelScreen() {
             { backgroundColor: theme.colors.accent, borderRadius: theme.radius.md, marginTop: theme.spacing[3] },
           ]}
         >
-          <Text style={{ color: theme.colors.accentContrast, fontSize: theme.fontSize.sm, fontWeight: "700" }}>
-            🔴 LIVE now · {formatCompactNumber(liveStatus.viewer_count ?? 0)} watching
+          <Icon name="live" size={16} color={theme.colors.accentContrast} />
+          <Text
+            style={{
+              color: theme.colors.accentContrast,
+              fontSize: theme.fontSize.sm,
+              fontWeight: "700",
+              marginLeft: theme.spacing[2],
+            }}
+          >
+            LIVE now · {formatCompactNumber(liveStatus.viewer_count ?? 0)} watching
           </Text>
         </Pressable>
       ) : null}
@@ -460,6 +469,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
   },
   liveBanner: {
+    flexDirection: "row",
     paddingVertical: 10,
     paddingHorizontal: 14,
     alignItems: "center",
