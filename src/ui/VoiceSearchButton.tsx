@@ -1,7 +1,8 @@
 import React from "react";
-import { Alert, Pressable, Text } from "react-native";
+import { Alert, Pressable } from "react-native";
 
 import { useTheme } from "../theme/ThemeProvider";
+import { Icon } from "./Icon";
 
 /**
  * Mic button for the Search screen (PLAN.md §17.1: "voice search via the
@@ -35,7 +36,7 @@ export function VoiceSearchButton({ onUnavailable }: { onUnavailable?: () => voi
       hitSlop={8}
       style={{ minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" }}
     >
-      <Text style={{ color: theme.colors.textSecondary, fontSize: 20 }}>🎤</Text>
+      <Icon name="mic" size={20} color={theme.colors.textSecondary} />
     </Pressable>
   );
 }

@@ -7,6 +7,7 @@ import { search as searchVideos } from "../api/search";
 import { useCursorPage, type Page } from "../api/pagination";
 import type { Video } from "../api/videos";
 import * as recentSearches from "../store/recentSearches";
+import { Icon } from "../ui/Icon";
 import { Screen } from "../ui/Screen";
 import { useTheme } from "../theme/ThemeProvider";
 import { VideoList } from "../ui/VideoList";
@@ -106,7 +107,7 @@ export default function SearchScreen() {
             hitSlop={8}
             style={styles.iconButton}
           >
-            <Text style={{ color: theme.colors.text, fontSize: 20 }}>←</Text>
+            <Icon name="back" size={20} color={theme.colors.text} />
           </Pressable>
           <View
             style={[
@@ -137,7 +138,7 @@ export default function SearchScreen() {
                 accessibilityLabel="Clear search"
                 hitSlop={8}
               >
-                <Text style={{ color: theme.colors.textSecondary, fontSize: 16 }}>✕</Text>
+                <Icon name="x" size={16} color={theme.colors.textSecondary} />
               </Pressable>
             ) : null}
           </View>
@@ -210,8 +211,10 @@ function RecentSearches({
             accessibilityRole="button"
             accessibilityLabel={`Search for ${term}`}
           >
-            <Text style={{ color: theme.colors.textSecondary, marginRight: theme.spacing[2] }}>🕐</Text>
-            <Text style={{ color: theme.colors.text, fontSize: theme.fontSize.md }}>{term}</Text>
+            <Icon name="clock" size={16} color={theme.colors.textSecondary} />
+            <Text style={{ color: theme.colors.text, fontSize: theme.fontSize.md, marginLeft: theme.spacing[2] }}>
+              {term}
+            </Text>
           </Pressable>
           <Pressable
             onPress={() => onRemove(term)}
@@ -219,7 +222,7 @@ function RecentSearches({
             accessibilityLabel={`Remove ${term} from recent searches`}
             hitSlop={8}
           >
-            <Text style={{ color: theme.colors.textSecondary, fontSize: 16 }}>✕</Text>
+            <Icon name="x" size={16} color={theme.colors.textSecondary} />
           </Pressable>
         </View>
       ))}
