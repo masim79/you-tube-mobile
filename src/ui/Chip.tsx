@@ -30,7 +30,9 @@ export function Chip({ label, active = false, onPress, testID }: ChipProps) {
       style={({ pressed }) => [
         styles.base,
         {
-          backgroundColor: active ? theme.colors.text : theme.colors.surfaceRaised,
+          backgroundColor: active ? theme.colors.accent : theme.colors.surface,
+          borderWidth: 1,
+          borderColor: active ? theme.colors.accent : theme.colors.border,
           borderRadius: theme.radius.pill,
           paddingHorizontal: theme.spacing[4],
           paddingVertical: theme.spacing[2],
@@ -40,7 +42,7 @@ export function Chip({ label, active = false, onPress, testID }: ChipProps) {
     >
       <Text
         style={{
-          color: active ? theme.colors.bg : theme.colors.text,
+          color: active ? theme.colors.accentContrast : theme.colors.textSecondary,
           fontFamily: theme.fontFamily,
           fontSize: theme.fontSize.sm,
           fontWeight: "500",

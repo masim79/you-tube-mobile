@@ -9,6 +9,7 @@ import { AuthProvider } from "../store/AuthContext";
 import { ServerProvider } from "../store/ServerContext";
 import { SettingsProvider } from "../store/SettingsContext";
 import { ThemeProvider } from "../theme/ThemeProvider";
+import { ToastProvider } from "../ui/Toast";
 
 /**
  * Provider order matters: `AuthProvider` reads `useServer()`, so
@@ -35,22 +36,28 @@ import { ThemeProvider } from "../theme/ThemeProvider";
  * the same reason `MiniPlayer` does — it needs `useRouter`/`useAuth`/
  * `useApiClient` (all available this deep in the tree) and must run for
  * the lifetime of the app, not scoped to one route. Renders nothing.
+ *
+ * `ToastProvider` (owner request, 2026-12-03, "Vidora" redesign) sits directly inside
+ * `ThemeProvider` — it needs `useTheme()` to style the toast pill — and wraps everything else so
+ * `useToast()` is callable from any screen or from the root-level overlays themselves.
  */
 export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <ThemeProvider>
-        <SettingsProvider>
-          <ServerProvider>
-            <AuthProvider>
-              <MiniPlayerProvider>
-                <Bootstrap />
-                <MiniPlayer />
-                <PushNotificationsBootstrap />
-              </MiniPlayerProvider>
-            </AuthProvider>
-          </ServerProvider>
-        </SettingsProvider>
+        <ToastProvider>
+          <SettingsProvider>
+            <ServerProvider>
+              <AuthProvider>
+                <MiniPlayerProvider>
+                  <Bootstrap />
+                  <MiniPlayer />
+                  <PushNotificationsBootstrap />
+                </MiniPlayerProvider>
+              </AuthProvider>
+            </ServerProvider>
+          </SettingsProvider>
+        </ToastProvider>
       </ThemeProvider>
     </GestureHandlerRootView>
   );

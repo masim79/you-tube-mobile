@@ -30,7 +30,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   android: {
     package: "com.hometube.mobile",
     adaptiveIcon: {
-      backgroundColor: "#0f0f0f",
+      backgroundColor: "#0A0F1F",
       foregroundImage: "./assets/images/android-icon-foreground.png",
       backgroundImage: "./assets/images/android-icon-background.png",
       monochromeImage: "./assets/images/android-icon-monochrome.png",
@@ -43,7 +43,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       "expo-splash-screen",
       {
-        backgroundColor: "#0f0f0f",
+        backgroundColor: "#0A0F1F",
         image: "./assets/images/splash-icon.png",
         imageWidth: 76,
       },

@@ -65,8 +65,8 @@ export function BottomSheet({ visible, onClose, title, children, testID }: Botto
             styles.sheet,
             {
               backgroundColor: theme.colors.surface,
-              borderTopLeftRadius: theme.radius.md,
-              borderTopRightRadius: theme.radius.md,
+              borderTopLeftRadius: theme.radius.lg,
+              borderTopRightRadius: theme.radius.lg,
               paddingBottom: Math.max(theme.spacing[4], insets.bottom),
             },
           ]}

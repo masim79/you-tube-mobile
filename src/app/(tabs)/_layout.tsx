@@ -1,18 +1,45 @@
 import { Redirect, Tabs } from "expo-router";
 import React from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 
 import { useAuth } from "../../store/AuthContext";
+import { Icon, type IconName } from "../../ui/Icon";
 import { useTheme } from "../../theme/ThemeProvider";
 
-/** Plain-text glyph tab icons — M0 has no icon library yet (added when M1 builds out real tab content). */
-const GLYPH: Record<string, string> = {
-  home: "⌂",
-  shorts: "▭",
-  create: "+",
-  subscriptions: "☰",
-  you: "☺",
-};
+/** Prototype's `.tb`/`.pill` treatment: the active tab's icon sits on a filled accent pill, not
+ * just a tinted icon — the label text below just changes color (handled by `tabBarActiveTintColor`/
+ * `tabBarInactiveTintColor`, unchanged). Owner request (2026-12-03, "Vidora" redesign). */
+function TabIcon({
+  name,
+  focused,
+  color,
+}: {
+  name: IconName;
+  focused: boolean;
+  /** Expo Router's `tabBarIcon` passes RN's `ColorValue` — a much wider union (string | number |
+   * OpaqueColorValue | null) than this app ever actually produces, since `tabBarActiveTintColor`/
+   * `tabBarInactiveTintColor` below are always set to plain hex strings; narrowed at runtime
+   * rather than cast, with a real theme color as the fallback for the types this never hits. */
+  color: unknown;
+}) {
+  const theme = useTheme();
+  const resolved = typeof color === "string" ? color : theme.colors.textMuted;
+  if (!focused) return <Icon name={name} size={20} color={resolved} />;
+  return (
+    <View
+      style={{
+        width: 54,
+        height: 30,
+        borderRadius: theme.radius.pill,
+        backgroundColor: theme.colors.accent,
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      <Icon name={name} size={20} color={theme.colors.accentContrast} />
+    </View>
+  );
+}
 
 export default function TabsLayout() {
   const { isAuthenticated } = useAuth();
@@ -30,8 +57,8 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: theme.colors.accent,
-        tabBarInactiveTintColor: theme.colors.textSecondary,
+        tabBarActiveTintColor: theme.colors.text,
+        tabBarInactiveTintColor: theme.colors.textMuted,
         tabBarStyle: {
           backgroundColor: theme.colors.surface,
           borderTopColor: theme.colors.border,
@@ -40,11 +67,17 @@ export default function TabsLayout() {
     >
       <Tabs.Screen
         name="home"
-        options={{ title: "Home", tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 20 }}>{GLYPH.home}</Text> }}
+        options={{
+          title: "Home",
+          tabBarIcon: ({ focused, color }) => <TabIcon name="home" focused={focused} color={color} />,
+        }}
       />
       <Tabs.Screen
         name="shorts"
-        options={{ title: "Shorts", tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 20 }}>{GLYPH.shorts}</Text> }}
+        options={{
+          title: "Shorts",
+          tabBarIcon: ({ focused, color }) => <TabIcon name="zap" focused={focused} color={color} />,
+        }}
       />
       <Tabs.Screen
         name="create"
@@ -57,17 +90,16 @@ export default function TabsLayout() {
           tabBarIcon: () => (
             <View
               style={{
-                width: 36,
-                height: 28,
+                width: 46,
+                height: 46,
                 borderRadius: theme.radius.pill,
                 backgroundColor: theme.colors.accent,
                 alignItems: "center",
                 justifyContent: "center",
+                marginTop: -6,
               }}
             >
-              <Text style={{ color: theme.colors.accentContrast, fontSize: 18, fontWeight: "700" }}>
-                {GLYPH.create}
-              </Text>
+              <Icon name="plus" size={24} color={theme.colors.accentContrast} />
             </View>
           ),
           tabBarAccessibilityLabel: "Create",
@@ -77,12 +109,15 @@ export default function TabsLayout() {
         name="subscriptions"
         options={{
           title: "Subscriptions",
-          tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 20 }}>{GLYPH.subscriptions}</Text>,
+          tabBarIcon: ({ focused, color }) => <TabIcon name="tv" focused={focused} color={color} />,
         }}
       />
       <Tabs.Screen
         name="you"
-        options={{ title: "You", tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 20 }}>{GLYPH.you}</Text> }}
+        options={{
+          title: "You",
+          tabBarIcon: ({ focused, color }) => <TabIcon name="user" focused={focused} color={color} />,
+        }}
       />
     </Tabs>
   );
