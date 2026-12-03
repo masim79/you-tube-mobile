@@ -5,8 +5,14 @@ import { useTheme } from "../theme/ThemeProvider";
 import { Icon } from "./Icon";
 
 export interface AppBarProps {
-  /** Omit to hide the hamburger entirely (e.g. a pushed screen with a back button instead —
-   * `AppBar` is only used for the tab-root screens that actually have a drawer to open). */
+  /**
+   * Prototype's two distinct top-bar shapes (`mainBar()` vs. a plain `pgtitle`): Home is the one
+   * screen with the hamburger+logo treatment; every other tab root (Subscriptions, You) shows its
+   * own page title instead. Omit `title` for the Home shape, pass one for the page-title shape.
+   */
+  title?: string;
+  /** Omit to hide the hamburger entirely — only the Home-shaped bar ever has one (the drawer
+   * lists Home/Shorts/Subscriptions itself, so it doesn't need repeating on every tab root). */
   onMenuPress?: () => void;
   onSearchPress?: () => void;
   onBellPress?: () => void;
@@ -22,7 +28,7 @@ export interface AppBarProps {
  * (Phase 1) passes a placeholder until then rather than rendering a dead button — see that
  * screen's own comment.
  */
-export function AppBar({ onMenuPress, onSearchPress, onBellPress, unreadCount = 0, searchTestID, bellTestID }: AppBarProps) {
+export function AppBar({ title, onMenuPress, onSearchPress, onBellPress, unreadCount = 0, searchTestID, bellTestID }: AppBarProps) {
   const theme = useTheme();
 
   return (
@@ -33,17 +39,26 @@ export function AppBar({ onMenuPress, onSearchPress, onBellPress, unreadCount = 
         </Pressable>
       ) : null}
 
-      <View style={styles.logo}>
-        <View style={[styles.logoMark, { backgroundColor: theme.colors.accent, borderRadius: theme.radius.sm }]}>
-          <Icon name="play" size={14} color={theme.colors.accentContrast} />
-        </View>
+      {title ? (
         <Text
           numberOfLines={1}
-          style={{ color: theme.colors.text, fontSize: theme.fontSize.lg, fontWeight: "800", marginLeft: theme.spacing[2] }}
+          style={{ color: theme.colors.text, fontSize: theme.fontSize.lg, fontWeight: "800", flex: 1 }}
         >
-          HomeTube
+          {title}
         </Text>
-      </View>
+      ) : (
+        <View style={styles.logo}>
+          <View style={[styles.logoMark, { backgroundColor: theme.colors.accent, borderRadius: theme.radius.sm }]}>
+            <Icon name="play" size={14} color={theme.colors.accentContrast} />
+          </View>
+          <Text
+            numberOfLines={1}
+            style={{ color: theme.colors.text, fontSize: theme.fontSize.lg, fontWeight: "800", marginLeft: theme.spacing[2] }}
+          >
+            HomeTube
+          </Text>
+        </View>
+      )}
 
       {onSearchPress ? (
         <Pressable

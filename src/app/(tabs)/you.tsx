@@ -1,14 +1,16 @@
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Switch, Text, View } from "react-native";
 
 import { useApiClient } from "../../api/useApiClient";
 import { unregisterPushNotifications } from "../../notifications/pushRegistration";
+import { useSettings } from "../../store/SettingsContext";
 import { Avatar } from "../../ui/Avatar";
 import { Button } from "../../ui/Button";
+import { Icon, type IconName } from "../../ui/Icon";
 import { resolveMediaUrl } from "../../ui/format";
 import { Screen } from "../../ui/Screen";
-import { useTheme } from "../../theme/ThemeProvider";
+import { useTheme, useThemeControls } from "../../theme/ThemeProvider";
 import { useAuth } from "../../store/AuthContext";
 
 type RowHref =
@@ -25,27 +27,26 @@ type RowHref =
 interface RowDef {
   key: string;
   label: string;
-  glyph: string;
-  /** `undefined` for a not-yet-built destination, rendered as a disabled "coming soon" row instead of a link. */
-  href?: RowHref;
+  icon: IconName;
+  href: RowHref;
 }
 
 const ROWS: RowDef[] = [
-  { key: "history", label: "History", glyph: "🕒", href: "/you/history" },
-  { key: "watch-later", label: "Watch Later", glyph: "🕓", href: "/you/watch-later" },
-  { key: "liked", label: "Liked videos", glyph: "👍", href: "/you/liked" },
-  { key: "playlists", label: "Playlists", glyph: "▤", href: "/you/playlists" },
+  { key: "history", label: "History", icon: "history", href: "/you/history" },
+  { key: "watch-later", label: "Watch Later", icon: "clock", href: "/you/watch-later" },
+  { key: "liked", label: "Liked videos", icon: "like", href: "/you/liked" },
+  { key: "playlists", label: "Playlists", icon: "list", href: "/you/playlists" },
   // Studio-lite (M2 chunk 3, PLAN.md §17.1) fills in "Your videos" and
   // "Comments" — both wired below. Offline/downloads (M2 chunk 4) fills
   // in "Downloads", pointing at the on-device library screen.
-  { key: "your-videos", label: "Your videos", glyph: "🎬", href: "/you/videos" },
-  { key: "studio-comments", label: "Comments", glyph: "💬", href: "/you/comments" },
+  { key: "your-videos", label: "Your videos", icon: "film", href: "/you/videos" },
+  { key: "studio-comments", label: "Comments", icon: "msg", href: "/you/comments" },
   // M4 chunk 3 (PLAN.md §17.1 "Live"): stream key/RTMP URL, start/end,
   // slow mode — not an in-app camera broadcaster, see `you/live.tsx`'s
   // own doc comment for why.
-  { key: "go-live", label: "Go live", glyph: "🔴", href: "/you/live" },
-  { key: "downloads", label: "Downloads", glyph: "⬇", href: "/you/downloads" },
-  { key: "settings", label: "Settings", glyph: "⚙", href: "/settings" },
+  { key: "go-live", label: "Go live", icon: "live", href: "/you/live" },
+  { key: "downloads", label: "Downloads", icon: "download", href: "/you/downloads" },
+  { key: "settings", label: "Settings", icon: "settings", href: "/settings" },
 ];
 
 /**
@@ -54,12 +55,23 @@ const ROWS: RowDef[] = [
  * M2 chunk 1 fills in the rest of the row list, each pointing at its own
  * route under `src/app/you/*` (file-based, no `(tabs)/_layout.tsx` change
  * needed).
+ *
+ * Owner request (2026-12-03, "Vidora" redesign): row icons swapped from
+ * emoji to `Icon`, and a real Dark mode toggle (`useThemeControls()`) added
+ * above the row list, matching the prototype's profile-screen pattern.
+ * Deliberately *not* duplicating the prototype's Autoplay/Data Saver/
+ * Notifications toggles here too — both of the ones with real backing state
+ * (`settings.autoplayNext`, `settings.dataSaver`) already have a working
+ * control on the Settings screen one tap away (the row below), and a third
+ * copy of the same switch in two places is redundant, not extra fidelity.
  */
 export default function YouScreen() {
   const theme = useTheme();
+  const { themeName, setThemeName } = useThemeControls();
   const router = useRouter();
   const client = useApiClient();
   const { user, isAuthenticated, logout } = useAuth();
+  const settings = useSettings();
   const [loggingOut, setLoggingOut] = useState(false);
 
   async function handleLogout() {
@@ -99,6 +111,9 @@ export default function YouScreen() {
   }
 
   const avatarUrl = resolveMediaUrl(client.baseUrl, user.avatar_path);
+  // The backend's `GET /channels/{handle}` also accepts a raw channel id (a documented
+  // "handle-or-id" resolution), so this needs no separate "look up my own handle" call.
+  const ownChannelId = user.channel_id;
 
   return (
     <Screen>
@@ -113,33 +128,53 @@ export default function YouScreen() {
               {user.email}
             </Text>
           ) : null}
+          {ownChannelId ? (
+            <Pressable onPress={() => router.push(`/channel/${ownChannelId}`)} hitSlop={6} style={{ marginTop: theme.spacing[1] }}>
+              <Text style={{ color: theme.colors.accentCyan, fontSize: theme.fontSize.sm, fontWeight: "700" }}>
+                View channel
+              </Text>
+            </Pressable>
+          ) : null}
         </View>
       </View>
+
+      <Pressable
+        onPress={() => setThemeName(themeName === "dark" ? "light" : "dark")}
+        accessibilityRole="switch"
+        accessibilityState={{ checked: themeName === "dark" }}
+        accessibilityLabel="Dark mode"
+        testID="you-dark-mode-switch"
+        style={({ pressed }) => [styles.row, { paddingVertical: theme.spacing[3], opacity: pressed ? 0.7 : 1 }]}
+      >
+        <Icon name={themeName === "dark" ? "moon" : "sun"} size={20} color={theme.colors.textSecondary} />
+        <Text style={{ color: theme.colors.text, fontSize: theme.fontSize.md, flex: 1, marginLeft: theme.spacing[2] }}>
+          Dark mode
+        </Text>
+        <Switch
+          value={themeName === "dark"}
+          onValueChange={(value) => setThemeName(value ? "dark" : "light")}
+          trackColor={{ false: theme.colors.surfaceRaised, true: theme.colors.accent }}
+          thumbColor={theme.colors.text}
+        />
+      </Pressable>
+
+      <View style={[styles.divider, { backgroundColor: theme.colors.border, marginVertical: theme.spacing[2] }]} />
 
       <View style={{ gap: theme.spacing[1] }}>
         {ROWS.map((row) => (
           <Pressable
             key={row.key}
-            onPress={() => row.href && router.push(row.href)}
-            disabled={!row.href}
+            onPress={() => router.push(row.href)}
             accessibilityRole="button"
-            accessibilityLabel={row.href ? row.label : `${row.label}, coming soon`}
+            accessibilityLabel={row.label}
             testID={`you-row-${row.key}`}
-            style={({ pressed }) => [
-              styles.row,
-              {
-                paddingVertical: theme.spacing[3],
-                opacity: !row.href ? 0.5 : pressed ? 0.7 : 1,
-              },
-            ]}
+            style={({ pressed }) => [styles.row, { paddingVertical: theme.spacing[3], opacity: pressed ? 0.7 : 1 }]}
           >
-            <Text style={{ fontSize: 20, width: 28 }}>{row.glyph}</Text>
+            <Icon name={row.icon} size={20} color={theme.colors.textSecondary} />
             <Text style={{ color: theme.colors.text, fontSize: theme.fontSize.md, flex: 1, marginLeft: theme.spacing[2] }}>
               {row.label}
             </Text>
-            <Text style={{ color: theme.colors.textSecondary, fontSize: theme.fontSize.xs }}>
-              {row.href ? "›" : "Coming soon"}
-            </Text>
+            <Icon name="chev" size={16} color={theme.colors.textMuted} />
           </Pressable>
         ))}
       </View>
@@ -165,5 +200,8 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
     alignItems: "center",
+  },
+  divider: {
+    height: StyleSheet.hairlineWidth,
   },
 });
