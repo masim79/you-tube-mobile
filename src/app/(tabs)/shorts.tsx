@@ -11,6 +11,8 @@ import { PLAYER_CHROME } from "../../player/playerChrome";
 import { ShortsFeedItem } from "../../shorts/ShortsFeedItem";
 import { ShortsPager } from "../../shorts/ShortsPager";
 import { useAuth } from "../../store/AuthContext";
+import { Icon } from "../../ui/Icon";
+import { useTheme } from "../../theme/ThemeProvider";
 
 /**
  * `/shorts` tab (PLAN.md §17.1's "Shorts" row, M4 chunk 1): a vertical,
@@ -30,6 +32,7 @@ export default function ShortsScreen() {
   const router = useRouter();
   const navigation = useNavigation();
   const client = useApiClient();
+  const theme = useTheme();
   const { isAuthenticated } = useAuth();
   const insets = useSafeAreaInsets();
 
@@ -100,9 +103,10 @@ export default function ShortsScreen() {
         accessibilityRole="button"
         accessibilityLabel="Create a Short"
         testID="shorts-create-button"
-        style={[styles.createButton, { top: insets.top + 12 }]}
+        style={[styles.createButton, { top: insets.top + 12, backgroundColor: theme.colors.accent, borderRadius: theme.radius.pill }]}
       >
-        <Text style={styles.createButtonText}>+ Short</Text>
+        <Icon name="zap" size={14} color={theme.colors.accentContrast} />
+        <Text style={[styles.createButtonText, { color: theme.colors.accentContrast, marginLeft: 6 }]}>Short</Text>
       </Pressable>
     </View>
   );
@@ -125,15 +129,12 @@ const styles = StyleSheet.create({
   createButton: {
     position: "absolute",
     right: 12,
+    flexDirection: "row",
+    alignItems: "center",
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 999,
-    backgroundColor: `${PLAYER_CHROME.background}99`,
-    borderWidth: 1,
-    borderColor: PLAYER_CHROME.text,
   },
   createButtonText: {
-    color: PLAYER_CHROME.text,
     fontSize: 13,
     fontWeight: "700",
   },

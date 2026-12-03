@@ -10,6 +10,7 @@ import {
 import { useApiClient } from "../api/useApiClient";
 import { BottomSheet } from "../ui/BottomSheet";
 import { Button } from "../ui/Button";
+import { Icon } from "../ui/Icon";
 import { useTheme } from "../theme/ThemeProvider";
 
 const LEVELS: { value: NotificationLevel; label: string; hint: string }[] = [
@@ -130,7 +131,7 @@ export function SubscribeControl({
             },
           ]}
         >
-          <Text style={{ fontSize: theme.fontSize.md }}>🔔</Text>
+          <Icon name="bell" size={18} color={theme.colors.text} />
         </Pressable>
       ) : null}
 
@@ -156,9 +157,7 @@ export function SubscribeControl({
               </Text>
               <Text style={{ color: theme.colors.textSecondary, fontSize: theme.fontSize.xs }}>{item.hint}</Text>
             </View>
-            {item.value === level ? (
-              <Text style={{ color: theme.colors.accent, fontSize: theme.fontSize.md, fontWeight: "700" }}>✓</Text>
-            ) : null}
+            {item.value === level ? <Icon name="check" size={18} color={theme.colors.accent} /> : null}
           </Pressable>
         ))}
       </BottomSheet>

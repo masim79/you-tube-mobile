@@ -8,6 +8,7 @@ import { useSavedState } from "../engagement/useSavedState";
 import { useVideoReaction } from "../engagement/useVideoReaction";
 import { PLAYER_CHROME } from "../player/playerChrome";
 import { useTheme } from "../theme/ThemeProvider";
+import { Icon, type IconName } from "../ui/Icon";
 import { formatCompactNumber } from "../ui/format";
 
 export interface ShortsActionRailProps {
@@ -64,7 +65,7 @@ export function ShortsActionRail({
   return (
     <View style={styles.rail} pointerEvents="box-none">
       <RailButton
-        icon="👍"
+        icon="like"
         label={formatCompactNumber(likeCount)}
         selected={yourReaction === 1}
         onPress={() => void react(1)}
@@ -72,21 +73,21 @@ export function ShortsActionRail({
         testID="shorts-action-like"
       />
       <RailButton
-        icon="👎"
+        icon="dislike"
         selected={yourReaction === -1}
         onPress={() => void react(-1)}
         accessibilityLabel="Dislike"
         testID="shorts-action-dislike"
       />
       <RailButton
-        icon="💬"
+        icon="msg"
         label={formatCompactNumber(commentCount)}
         onPress={onOpenComments}
         accessibilityLabel={`Comments, ${formatCompactNumber(commentCount)}`}
         testID="shorts-action-comments"
       />
       <RailButton
-        icon={isSaved ? "✓" : "＋"}
+        icon={isSaved ? "check" : "bookmark"}
         label={isSaved ? "Saved" : "Save"}
         selected={isSaved}
         onPress={() => void toggleSave()}
@@ -94,7 +95,7 @@ export function ShortsActionRail({
         testID="shorts-action-save"
       />
       <RailButton
-        icon="↗"
+        icon="share"
         label="Share"
         onPress={() => void shareVideo(client, video.id)}
         accessibilityLabel="Share"
@@ -118,7 +119,7 @@ function RailButton({
   accessibilityLabel,
   testID,
 }: {
-  icon: string;
+  icon: IconName;
   label?: string;
   selected?: boolean;
   onPress: () => void;
@@ -136,8 +137,13 @@ function RailButton({
       testID={testID}
       style={styles.button}
     >
-      <View style={[styles.iconWrap, selected ? { backgroundColor: `${theme.colors.accent}40` } : null]}>
-        <Text style={styles.icon}>{icon}</Text>
+      <View
+        style={[
+          styles.iconWrap,
+          { backgroundColor: selected ? theme.colors.accent : PLAYER_CHROME.sheetBackdrop },
+        ]}
+      >
+        <Icon name={icon} size={22} color={PLAYER_CHROME.text} />
       </View>
       {label ? <Text style={styles.label}>{label}</Text> : null}
     </Pressable>
@@ -161,10 +167,6 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     alignItems: "center",
     justifyContent: "center",
-  },
-  icon: {
-    fontSize: 26,
-    color: PLAYER_CHROME.text,
   },
   label: {
     fontSize: 12,
