@@ -7,6 +7,7 @@ import { useApiClient } from "../api/useApiClient";
 import { Pill } from "../engagement/ActionPills";
 import { useSettings } from "../store/SettingsContext";
 import { useTheme } from "../theme/ThemeProvider";
+import { useToast } from "../ui/Toast";
 import { formatFileSize } from "../ui/format";
 import { clearDownloadProgress, getDownloadOptions, startDownload, type DownloadOptions } from "./downloadManager";
 import { useDownloadProgress } from "./downloadProgressStore";
@@ -35,6 +36,7 @@ export interface DownloadButtonProps {
 export function DownloadButton({ video, isAuthenticated, onRequireAuth }: DownloadButtonProps) {
   const theme = useTheme();
   const client = useApiClient();
+  const toast = useToast();
   const settings = useSettings();
   const networkState = useNetworkState();
   const videoId = video.id ?? null;
@@ -118,7 +120,7 @@ export function DownloadButton({ video, isAuthenticated, onRequireAuth }: Downlo
       await startDownload({ client, video, quality });
       setIsDownloaded(true);
     } catch {
-      Alert.alert("Download failed", "Please try again.");
+      toast.show("Download failed. Please try again.");
     } finally {
       // Let the pill show the terminal state for this render cycle, then
       // drop it so a future re-download of this same video starts clean.

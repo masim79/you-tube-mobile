@@ -1,7 +1,8 @@
 import React from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet } from "react-native";
 
 import { useTheme } from "../theme/ThemeProvider";
+import { Icon } from "./Icon";
 
 export interface RemoveButtonProps {
   onPress: () => void;
@@ -11,7 +12,7 @@ export interface RemoveButtonProps {
 }
 
 /**
- * Small circular "✕" overlay button — the per-item removal affordance for
+ * Small circular close-icon overlay button — the per-item removal affordance for
  * M2 chunk 1's library screens (History, Watch Later, Playlist detail),
  * used as `VideoList`'s `trailingAction`. Token-styled like `VideoCard`'s
  * duration badge (`theme.colors.bg` at reduced alpha behind `theme.colors.text`)
@@ -40,7 +41,7 @@ export function RemoveButton({ onPress, accessibilityLabel = "Remove", loading =
       {loading ? (
         <ActivityIndicator size="small" color={theme.colors.text} />
       ) : (
-        <Text style={[styles.glyph, { color: theme.colors.text }]}>✕</Text>
+        <Icon name="x" size={14} color={theme.colors.text} />
       )}
     </Pressable>
   );
@@ -53,9 +54,5 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     alignItems: "center",
     justifyContent: "center",
-  },
-  glyph: {
-    fontSize: 14,
-    fontWeight: "700",
   },
 });

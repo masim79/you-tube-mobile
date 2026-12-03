@@ -66,6 +66,8 @@ const MAP = {
   contract: "contract-outline",
   pip: "copy-outline",
   minimize: "chevron-down-outline",
+  heart: "heart",
+  mention: "at-circle-outline",
 } as const satisfies Record<string, React.ComponentProps<typeof Ionicons>["name"]>;
 
 export type IconName = keyof typeof MAP;

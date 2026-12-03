@@ -1,7 +1,7 @@
 import type { Href } from "expo-router";
 
 /**
- * Shared by the in-app inbox's tap handler (`src/app/notifications.tsx`)
+ * Shared by the in-app inbox's tap handler (`src/notifications/NotificationsSheet.tsx`)
  * and the push-tap listener (`src/notifications/pushRegistration.ts`'s
  * `useNotificationListeners`) — exactly one mapping from a notification's
  * `{type, payload}` to a route, per the task brief ("factor this into one

@@ -1,8 +1,9 @@
 import React from "react";
-import { Alert, Pressable } from "react-native";
+import { Pressable } from "react-native";
 
 import { useTheme } from "../theme/ThemeProvider";
 import { Icon } from "./Icon";
+import { useToast } from "./Toast";
 
 /**
  * Mic button for the Search screen (PLAN.md §17.1: "voice search via the
@@ -19,13 +20,16 @@ import { Icon } from "./Icon";
  */
 export function VoiceSearchButton({ onUnavailable }: { onUnavailable?: () => void }) {
   const theme = useTheme();
+  const toast = useToast();
 
   const handlePress = () => {
     if (onUnavailable) {
       onUnavailable();
       return;
     }
-    Alert.alert("Voice search unavailable", "Voice search isn't available in this build yet.");
+    // A single-line notice, not a confirmation needing a tap to dismiss —
+    // `Toast` over `Alert.alert` (owner request 2026-12-03, "Vidora" redesign).
+    toast.show("Voice search isn't available in this build yet");
   };
 
   return (

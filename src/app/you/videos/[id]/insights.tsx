@@ -6,6 +6,7 @@ import { useApiClient } from "../../../../api/useApiClient";
 import { getStudioAnalytics, type AnalyticsDailyPoint, type AnalyticsSummary, type RetentionPoint } from "../../../../api/studio";
 import { Chip } from "../../../../ui/Chip";
 import { LoadingState } from "../../../../ui/LoadingState";
+import { Icon } from "../../../../ui/Icon";
 import { Screen } from "../../../../ui/Screen";
 import { dateRangeForPreset, formatCompactNumber, formatDuration, formatWatchTime, resolveMediaUrl } from "../../../../ui/format";
 import { useTheme } from "../../../../theme/ThemeProvider";
@@ -191,7 +192,7 @@ export default function VideoInsightsScreen() {
             hitSlop={8}
             style={styles.iconButton}
           >
-            <Text style={{ color: theme.colors.text, fontSize: 20 }}>←</Text>
+            <Icon name="back" size={20} color={theme.colors.text} />
           </Pressable>
           {thumbnailUrl ? (
             <Image

@@ -5,6 +5,7 @@ import { Alert, FlatList, Image, Pressable, StyleSheet, Text, View } from "react
 import { clearAllDownloads, getDownloads, removeDownload, validateDownloads } from "../../downloads/downloadRegistry";
 import type { DownloadEntry } from "../../downloads/types";
 import { RemoveButton } from "../../ui/RemoveButton";
+import { Icon } from "../../ui/Icon";
 import { Screen } from "../../ui/Screen";
 import { useTheme } from "../../theme/ThemeProvider";
 import { formatFileSize, formatRelativeTime } from "../../ui/format";
@@ -80,7 +81,7 @@ export default function DownloadsScreen() {
             hitSlop={8}
             style={styles.iconButton}
           >
-            <Text style={{ color: theme.colors.text, fontSize: 20 }}>←</Text>
+            <Icon name="back" size={20} color={theme.colors.text} />
           </Pressable>
           <Text style={{ color: theme.colors.text, fontSize: theme.fontSize.lg, fontWeight: "700", flex: 1 }}>
             Downloads

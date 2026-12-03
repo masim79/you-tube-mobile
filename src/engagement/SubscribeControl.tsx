@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import {
   updateSubscriptionLevel,
@@ -11,6 +11,7 @@ import { useApiClient } from "../api/useApiClient";
 import { BottomSheet } from "../ui/BottomSheet";
 import { Button } from "../ui/Button";
 import { Icon } from "../ui/Icon";
+import { useToast } from "../ui/Toast";
 import { useTheme } from "../theme/ThemeProvider";
 
 const LEVELS: { value: NotificationLevel; label: string; hint: string }[] = [
@@ -55,6 +56,7 @@ export function SubscribeControl({
 }: SubscribeControlProps) {
   const theme = useTheme();
   const client = useApiClient();
+  const toast = useToast();
 
   const [isSubscribed, setIsSubscribed] = useState(initialIsSubscribed);
   const [pending, setPending] = useState(false);
@@ -98,7 +100,7 @@ export function SubscribeControl({
       setLevel(result.notification_level ?? next);
     } catch {
       setLevel(previous);
-      Alert.alert("Couldn't update notifications", "Please try again.");
+      toast.show("Couldn't update notifications");
     } finally {
       setLevelPending(false);
     }

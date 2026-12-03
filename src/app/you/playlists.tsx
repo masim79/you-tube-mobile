@@ -8,6 +8,7 @@ import { useCursorPage, type Page } from "../../api/pagination";
 import { BottomSheet } from "../../ui/BottomSheet";
 import { Button } from "../../ui/Button";
 import { Chip } from "../../ui/Chip";
+import { Icon } from "../../ui/Icon";
 import { Screen } from "../../ui/Screen";
 import { TextField } from "../../ui/TextField";
 import { useTheme } from "../../theme/ThemeProvider";
@@ -78,7 +79,7 @@ export default function PlaylistsScreen() {
             hitSlop={8}
             style={styles.iconButton}
           >
-            <Text style={{ color: theme.colors.text, fontSize: 20 }}>←</Text>
+            <Icon name="back" size={20} color={theme.colors.text} />
           </Pressable>
           <Text style={{ color: theme.colors.text, fontSize: theme.fontSize.lg, fontWeight: "700", flex: 1 }}>
             Playlists

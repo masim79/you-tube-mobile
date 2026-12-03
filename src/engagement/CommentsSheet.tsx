@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { createComment, deleteComment, getComments, replyToComment, type Comment } from "../api/comments";
 import { ApiError } from "../api/http";
@@ -12,6 +12,7 @@ import { BottomSheet } from "../ui/BottomSheet";
 import { Button } from "../ui/Button";
 import { Chip } from "../ui/Chip";
 import { TextField } from "../ui/TextField";
+import { useToast } from "../ui/Toast";
 import { formatCompactNumber, formatRelativeTime, resolveMediaUrl } from "../ui/format";
 
 type Sort = "top" | "new";
@@ -58,9 +59,12 @@ function describeError(err: unknown, fallback: string): string {
  *
  * Unlike the idempotent like/dislike reaction (silent rollback), create/
  * reply/delete failures here are real, auth-gated, rate-limited actions —
- * errors surface via `Alert.alert` (the one error-surfacing primitive
- * already used elsewhere in this app, e.g. `VoiceSearchButton`; there is
- * no toast system on mobile yet) rather than being swallowed.
+ * errors surface via `Toast` (owner request 2026-12-03, "Vidora" redesign:
+ * swapped from the blocking `Alert.alert` this used before a toast system
+ * existed) rather than being swallowed. None of these three are
+ * destructive-confirmation prompts (no "are you sure?" to lose by dropping
+ * the dialog) — delete-comment itself has no undo step either way, so this
+ * isn't removing a safety check, just a lighter-weight notice.
  */
 export function CommentsSheet({
   visible,
@@ -72,6 +76,7 @@ export function CommentsSheet({
 }: CommentsSheetProps) {
   const theme = useTheme();
   const client = useApiClient();
+  const toast = useToast();
   const { user, isAuthenticated } = useAuth();
 
   const [sort, setSort] = useState<Sort>("top");
@@ -126,7 +131,7 @@ export function CommentsSheet({
     const body = composerText.trim();
     if (!body) return;
     if (!isAuthenticated) {
-      Alert.alert("Sign in required", "Sign in to comment.");
+      toast.show("Sign in to comment");
       return;
     }
     setPosting(true);
@@ -136,7 +141,7 @@ export function CommentsSheet({
       onCommentCountChange(commentCount + 1);
       await reload();
     } catch (err) {
-      Alert.alert("Couldn't post comment", describeError(err, "Please try again."));
+      toast.show(describeError(err, "Couldn't post comment"));
     } finally {
       setPosting(false);
     }
@@ -149,7 +154,7 @@ export function CommentsSheet({
       onCommentCountChange(commentCount + 1);
       return reply;
     } catch (err) {
-      Alert.alert("Couldn't post reply", describeError(err, "Please try again."));
+      toast.show(describeError(err, "Couldn't post reply"));
       return null;
     }
   }
@@ -161,7 +166,7 @@ export function CommentsSheet({
       onCommentCountChange(Math.max(0, commentCount - 1));
       await reload();
     } catch (err) {
-      Alert.alert("Couldn't delete comment", describeError(err, "Please try again."));
+      toast.show(describeError(err, "Couldn't delete comment"));
     }
   }
 

@@ -6,6 +6,7 @@ import { useApiClient } from "../api/useApiClient";
 import { clearWatchHistory } from "../api/history";
 import { qualityOptionsFromHeights, type QualityId } from "../player/qualityOptions";
 import { Chip } from "../ui/Chip";
+import { Icon } from "../ui/Icon";
 import { Screen } from "../ui/Screen";
 import { useTheme } from "../theme/ThemeProvider";
 import type { ThemeSetting } from "../theme";
@@ -92,7 +93,7 @@ export default function SettingsScreen() {
             hitSlop={8}
             style={styles.iconButton}
           >
-            <Text style={{ color: theme.colors.text, fontSize: 20 }}>←</Text>
+            <Icon name="back" size={20} color={theme.colors.text} />
           </Pressable>
           <Text style={{ color: theme.colors.text, fontSize: theme.fontSize.lg, fontWeight: "700" }}>Settings</Text>
         </View>

@@ -7,15 +7,16 @@ import { getHomeFeed, type HomeFeedParams } from "../../api/feed";
 import { useCursorPage, type Page } from "../../api/pagination";
 import { getShortsFeed } from "../../api/shorts";
 import type { Video } from "../../api/videos";
+import { NotificationsSheet } from "../../notifications/NotificationsSheet";
 import { useUnreadNotificationsCount } from "../../notifications/useUnreadNotificationsCount";
 import { useAuth } from "../../store/AuthContext";
 import { AppBar } from "../../ui/AppBar";
 import { Chip } from "../../ui/Chip";
+import { Drawer } from "../../ui/Drawer";
 import { HeroBanner } from "../../ui/HeroBanner";
 import { Icon } from "../../ui/Icon";
 import { Screen } from "../../ui/Screen";
 import { ShortsRail } from "../../ui/ShortsRail";
-import { useToast } from "../../ui/Toast";
 import { useTheme } from "../../theme/ThemeProvider";
 import { VideoList } from "../../ui/VideoList";
 
@@ -36,14 +37,17 @@ export default function HomeScreen() {
   const theme = useTheme();
   const router = useRouter();
   const client = useApiClient();
-  const toast = useToast();
   const { isAuthenticated } = useAuth();
   const [sort, setSort] = useState<Sort>("new");
   const [shorts, setShorts] = useState<Video[]>([]);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
 
   // M3 chunk 1: unread-notifications badge on the bell icon below. Refreshed
-  // on every return to this tab (including coming back from the inbox
-  // itself after marking things read) rather than once on mount.
+  // on every return to this tab (switching tabs away and back) and, since
+  // the inbox is now a sheet over this same screen rather than a pushed
+  // route (owner request 2026-12-03, "Vidora" redesign), also right after
+  // it closes — a tab-focus cycle never happens for an in-place overlay.
   const { count: unreadCount, refresh: refreshUnreadCount } = useUnreadNotificationsCount(client);
   useFocusEffect(
     useCallback(() => {
@@ -51,6 +55,11 @@ export default function HomeScreen() {
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isAuthenticated, refreshUnreadCount])
   );
+
+  function closeNotifications(): void {
+    setNotificationsOpen(false);
+    void refreshUnreadCount();
+  }
 
   // A small, fixed, one-shot slice for the "Shorts" preview shelf below — not paginated, same
   // idea as the web home page's own Shorts shelf (owner request 2026-12-03). A failure here just
@@ -101,12 +110,9 @@ export default function HomeScreen() {
   return (
     <Screen>
       <AppBar
-        // The left drawer is Phase 6's build — a placeholder toast here, not a dead button,
-        // same honesty convention the voice-search button already uses for a not-yet-built
-        // feature (`VoiceSearchButton.tsx`).
-        onMenuPress={() => toast.show("Menu coming soon")}
+        onMenuPress={() => setDrawerOpen(true)}
         onSearchPress={() => router.push("/search")}
-        onBellPress={isAuthenticated ? () => router.push("/notifications") : undefined}
+        onBellPress={isAuthenticated ? () => setNotificationsOpen(true) : undefined}
         unreadCount={unreadCount}
         bellTestID="home-notifications-bell"
       />
@@ -159,6 +165,9 @@ export default function HomeScreen() {
           </View>
         }
       />
+
+      <Drawer visible={drawerOpen} onClose={() => setDrawerOpen(false)} />
+      <NotificationsSheet visible={notificationsOpen} onClose={closeNotifications} />
     </Screen>
   );
 }

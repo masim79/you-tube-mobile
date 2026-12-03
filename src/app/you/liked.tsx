@@ -7,6 +7,7 @@ import { findSystemPlaylist, getPlaylistItems, type PlaylistItem } from "../../a
 import { useCursorPage, type Page } from "../../api/pagination";
 import type { Video } from "../../api/videos";
 import { LoadingState } from "../../ui/LoadingState";
+import { Icon } from "../../ui/Icon";
 import { Screen } from "../../ui/Screen";
 import { useTheme } from "../../theme/ThemeProvider";
 import { VideoList } from "../../ui/VideoList";
@@ -82,7 +83,7 @@ export default function LikedScreen() {
             hitSlop={8}
             style={styles.iconButton}
           >
-            <Text style={{ color: theme.colors.text, fontSize: 20 }}>←</Text>
+            <Icon name="back" size={20} color={theme.colors.text} />
           </Pressable>
           <Text style={{ color: theme.colors.text, fontSize: theme.fontSize.lg, fontWeight: "700" }}>
             Liked videos
