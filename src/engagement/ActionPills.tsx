@@ -8,6 +8,7 @@ import { shareVideo } from "./shareVideo";
 import { useSavedState } from "./useSavedState";
 import { useVideoReaction } from "./useVideoReaction";
 import { formatCompactNumber } from "../ui/format";
+import { Icon, type IconName } from "../ui/Icon";
 import { useTheme } from "../theme/ThemeProvider";
 
 export interface ActionPillsProps {
@@ -67,7 +68,7 @@ export function ActionPills({ video, commentCount, isAuthenticated, onRequireAut
             { paddingHorizontal: theme.spacing[3], backgroundColor: yourReaction === 1 ? theme.colors.surfaceHover : "transparent" },
           ]}
         >
-          <Text style={{ color: theme.colors.text, fontSize: theme.fontSize.md }}>👍</Text>
+          <Icon name="like" size={18} color={theme.colors.text} />
           <Text style={{ color: theme.colors.text, fontSize: theme.fontSize.sm, marginLeft: theme.spacing[1] }}>
             {formatCompactNumber(likeCount)}
           </Text>
@@ -84,26 +85,26 @@ export function ActionPills({ video, commentCount, isAuthenticated, onRequireAut
             { paddingHorizontal: theme.spacing[3], backgroundColor: yourReaction === -1 ? theme.colors.surfaceHover : "transparent" },
           ]}
         >
-          <Text style={{ color: theme.colors.text, fontSize: theme.fontSize.md }}>👎</Text>
+          <Icon name="dislike" size={18} color={theme.colors.text} />
         </Pressable>
       </View>
 
       <Pill
         label="Share"
-        icon="↗"
+        icon="share"
         onPress={() => void share()}
         testID="action-share"
       />
       <Pill
         label={isSaved ? "Saved" : "Save"}
-        icon={isSaved ? "✓" : "＋"}
+        icon={isSaved ? "check" : "bookmark"}
         onPress={() => void toggleSave()}
         testID="action-save"
         selected={isSaved}
       />
       <Pill
         label={formatCompactNumber(commentCount)}
-        icon="💬"
+        icon="msg"
         onPress={onOpenComments}
         testID="action-comments"
       />
@@ -126,7 +127,7 @@ export function Pill({
   selected = false,
 }: {
   label: string;
-  icon: string;
+  icon: IconName;
   onPress: () => void;
   testID?: string;
   selected?: boolean;
@@ -141,15 +142,21 @@ export function Pill({
       style={[
         styles.pill,
         {
-          backgroundColor: selected ? theme.colors.surfaceHover : theme.colors.surfaceRaised,
+          backgroundColor: selected ? theme.colors.accent : theme.colors.surfaceRaised,
           borderRadius: theme.radius.pill,
           paddingHorizontal: theme.spacing[3],
           marginLeft: theme.spacing[2],
         },
       ]}
     >
-      <Text style={{ fontSize: theme.fontSize.md }}>{icon}</Text>
-      <Text style={{ color: theme.colors.text, fontSize: theme.fontSize.sm, marginLeft: theme.spacing[1] }}>
+      <Icon name={icon} size={16} color={selected ? theme.colors.accentContrast : theme.colors.text} />
+      <Text
+        style={{
+          color: selected ? theme.colors.accentContrast : theme.colors.text,
+          fontSize: theme.fontSize.sm,
+          marginLeft: theme.spacing[1],
+        }}
+      >
         {label}
       </Text>
     </Pressable>

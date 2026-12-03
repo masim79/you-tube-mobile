@@ -59,6 +59,13 @@ const MAP = {
   expand: "expand-outline",
   video: "videocam-outline",
   live: "radio-outline",
+  warn: "warning-outline",
+  volume: "volume-high-outline",
+  mute: "volume-mute-outline",
+  loop: "refresh-outline",
+  contract: "contract-outline",
+  pip: "copy-outline",
+  minimize: "chevron-down-outline",
 } as const satisfies Record<string, React.ComponentProps<typeof Ionicons>["name"]>;
 
 export type IconName = keyof typeof MAP;

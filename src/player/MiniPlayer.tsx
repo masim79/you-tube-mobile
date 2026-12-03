@@ -5,6 +5,7 @@ import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTheme } from "../theme/ThemeProvider";
+import { Icon } from "../ui/Icon";
 import { useMiniPlayer } from "./miniPlayerStore";
 import { VideoPlayer } from "./VideoPlayer";
 
@@ -120,7 +121,7 @@ export function MiniPlayer() {
           hitSlop={8}
           style={{ paddingHorizontal: theme.spacing[3] }}
         >
-          <Text style={{ color: theme.colors.textSecondary, fontSize: theme.fontSize.lg }}>✕</Text>
+          <Icon name="x" size={20} color={theme.colors.textSecondary} />
         </Pressable>
       </View>
     </GestureDetector>

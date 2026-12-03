@@ -15,6 +15,7 @@ import { GestureDetector } from "react-native-gesture-handler";
 
 import { useTheme } from "../theme/ThemeProvider";
 import { formatDuration } from "../ui/format";
+import { Icon } from "../ui/Icon";
 import { findActiveCueText, parseCaptionCues, type CaptionCue } from "./captionCues";
 import { PLAYER_CHROME } from "./playerChrome";
 import { PLAYBACK_RATE_STEPS, qualityOptionsFromHeights, type QualityId } from "./qualityOptions";
@@ -488,15 +489,15 @@ export const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(funct
 
       {!compact && overlay.brightnessPct !== null ? (
         <View pointerEvents="none" style={[styles.hud, styles.hudLeft, { backgroundColor: `${theme.colors.bg}cc` }]}>
-          <Text style={{ color: theme.colors.text, fontSize: theme.fontSize.sm }}>☼ {overlay.brightnessPct}%</Text>
+          <Icon name="sun" size={16} color={theme.colors.text} />
+          <Text style={{ color: theme.colors.text, fontSize: theme.fontSize.sm }}>{overlay.brightnessPct}%</Text>
         </View>
       ) : null}
 
       {!compact && overlay.volumePct !== null ? (
         <View pointerEvents="none" style={[styles.hud, styles.hudRight, { backgroundColor: `${theme.colors.bg}cc` }]}>
-          <Text style={{ color: theme.colors.text, fontSize: theme.fontSize.sm }}>
-            {overlay.volumePct === 0 ? "🔇" : "🔊"} {overlay.volumePct}%
-          </Text>
+          <Icon name={overlay.volumePct === 0 ? "mute" : "volume"} size={16} color={theme.colors.text} />
+          <Text style={{ color: theme.colors.text, fontSize: theme.fontSize.sm }}>{overlay.volumePct}%</Text>
         </View>
       ) : null}
 
@@ -532,7 +533,7 @@ export const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(funct
           accessibilityLabel={isPlaying ? "Pause" : "Play"}
           style={[styles.compactPlayButton, { backgroundColor: `${theme.colors.bg}99` }]}
         >
-          <Text style={{ color: theme.colors.text, fontSize: theme.fontSize.lg }}>{isPlaying ? "❙❙" : "▶"}</Text>
+          <Icon name={isPlaying ? "pause" : "play"} size={18} color={theme.colors.text} />
         </Pressable>
       ) : controlsVisible && !isInPictureInPicture ? (
         // Hidden while this view's own PiP window is active (`§17.1`
@@ -548,7 +549,7 @@ export const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(funct
             ) : null}
             {onRequestCollapse ? (
               <Pressable onPress={requestCollapse} accessibilityRole="button" accessibilityLabel="Mini player" hitSlop={8}>
-                <Text style={{ color: PLAYER_CHROME.text, fontSize: theme.fontSize.md }}>▁</Text>
+                <Icon name="minimize" size={18} color={PLAYER_CHROME.text} />
               </Pressable>
             ) : null}
           </View>
@@ -559,7 +560,7 @@ export const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(funct
             accessibilityLabel={isPlaying ? "Pause" : "Play"}
             style={styles.centerPlayButton}
           >
-            <Text style={{ color: PLAYER_CHROME.text, fontSize: 40 }}>{isPlaying ? "❙❙" : "▶"}</Text>
+            <Icon name={isPlaying ? "pause" : "play"} size={40} color={PLAYER_CHROME.text} />
           </Pressable>
 
           <View style={[styles.bottomBar, { paddingHorizontal: theme.spacing[3], paddingBottom: theme.spacing[2] }]}>
@@ -580,9 +581,7 @@ export const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(funct
               </Text>
               <View style={styles.bottomActions}>
                 <Pressable onPress={toggleLoop} accessibilityRole="button" accessibilityLabel="Loop" hitSlop={8}>
-                  <Text style={{ color: loopEnabled ? theme.colors.accent : PLAYER_CHROME.text, fontSize: theme.fontSize.sm }}>
-                    ↻
-                  </Text>
+                  <Icon name="loop" size={18} color={loopEnabled ? theme.colors.accent : PLAYER_CHROME.text} />
                 </Pressable>
                 <Pressable
                   onPress={() => setSpeedMenuOpen(true)}
@@ -631,7 +630,7 @@ export const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(funct
                   hitSlop={8}
                   style={{ marginLeft: theme.spacing[3] }}
                 >
-                  <Text style={{ color: PLAYER_CHROME.text, fontSize: theme.fontSize.sm }}>{isFullscreen ? "⤡" : "⤢"}</Text>
+                  <Icon name={isFullscreen ? "contract" : "expand"} size={18} color={PLAYER_CHROME.text} />
                 </Pressable>
                 {pipSupported ? (
                   <Pressable
@@ -641,7 +640,7 @@ export const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(funct
                     hitSlop={8}
                     style={{ marginLeft: theme.spacing[3] }}
                   >
-                    <Text style={{ color: PLAYER_CHROME.text, fontSize: theme.fontSize.sm }}>⧉</Text>
+                    <Icon name="pip" size={18} color={PLAYER_CHROME.text} />
                   </Pressable>
                 ) : null}
               </View>
@@ -823,6 +822,9 @@ const styles = StyleSheet.create({
   hud: {
     position: "absolute",
     top: "40%",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 8,

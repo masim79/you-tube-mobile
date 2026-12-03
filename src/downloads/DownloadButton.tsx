@@ -142,7 +142,7 @@ export function DownloadButton({ video, isAuthenticated, onRequireAuth }: Downlo
     <>
       <Pill
         label={label}
-        icon={isBusy ? "⬇" : progress?.phase === "error" ? "⚠" : isDownloaded ? "✓" : "⬇"}
+        icon={isBusy ? "download" : progress?.phase === "error" ? "warn" : isDownloaded ? "check" : "download"}
         onPress={() => void openPicker()}
         testID="action-download"
         selected={isDownloaded && !isBusy}
